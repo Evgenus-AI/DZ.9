@@ -1,176 +1,163 @@
 ﻿
 using System;
 
-// Интерфейс, определяющий методы шифрования и дешифрования
-interface ICipher
+// Интерфейс с основными операциями над фигурами
+interface IFigureOperations
 {
-    string encode(string text);
-    string decode(string text);
+    void MoveHorizontal(int distance);
+    void MoveVertical(int distance);
+    void ChangeColor(string color);
+    bool IsVisible();
 }
 
-// Первый шифр: сдвиг каждой буквы на одну позицию
-class ACipher : ICipher
+// Базовый абстрактный класс
+abstract class Figure : IFigureOperations
 {
-    private string upperAlphabet = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
-    private string lowerAlphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+    // Общие поля для всех фигур
+    protected string color;
+    protected bool visible;
+    
+    protected int x;
+    protected int y;
 
-    // Шифрование
-    public string encode(string text)
+    // Конструктор базового класса
+    public Figure(string color, bool visible, int x, int y)
     {
-        string result = "";
-
-        for (int i = 0; i < text.Length; i++)
-        {
-            char symbol = text[i];
-            bool found = false;
-
-            // Проверяем заглавные буквы
-            for (int j = 0; j < upperAlphabet.Length; j++)
-            {
-                if (symbol == upperAlphabet[j])
-                {
-                    // Сдвигаем букву на одну позицию вперед
-                    int nextIndex = (j + 1) % upperAlphabet.Length;
-                    result += upperAlphabet[nextIndex];
-                    found = true;
-                    break;
-                }
-            }
-
-            // Проверяем строчные буквы
-            if (!found)
-            {
-                for (int j = 0; j < lowerAlphabet.Length; j++)
-                {
-                    if (symbol == lowerAlphabet[j])
-                    {
-                        int nextIndex = (j + 1) % lowerAlphabet.Length;
-                        result += lowerAlphabet[nextIndex];
-                        found = true;
-                        break;
-                    }
-                }
-            }
-
-            // Если символ не является буквой, оставляем его
-            if (!found)
-            {
-                result += symbol;
-            }
-        }
-
-        return result;
+        this.color = color;
+        this.visible = visible;
+        this.x = x;
+        this.y = y;
     }
 
-    // Дешифрование
-    public string decode(string text)
+    // Перемещение по горизонтали
+    public virtual void MoveHorizontal(int distance)
     {
-        string result = "";
+        x += distance;
+    }
 
-        for (int i = 0; i < text.Length; i++)
-        {
-            char symbol = text[i];
-            bool found = false;
+    // Перегруженный метод: перемещение на одну единицу
+    public void MoveHorizontal()
+    {
+        MoveHorizontal(1);
+    }
 
-            // Проверяем заглавные буквы
-            for (int j = 0; j < upperAlphabet.Length; j++)
-            {
-                if (symbol == upperAlphabet[j])
-                {
-                    // Сдвигаем букву на одну позицию назад
-                    int previousIndex = (j - 1 + upperAlphabet.Length)
-                                        % upperAlphabet.Length;
+    // Перемещение по вертикали
+    public virtual void MoveVertical(int distance)
+    {
+        y += distance;
+    }
 
-                    result += upperAlphabet[previousIndex];
-                    found = true;
-                    break;
-                }
-            }
+    // Перегруженный метод: перемещение на одну единицу
+    public void MoveVertical()
+    {
+        MoveVertical(1);
+    }
 
-            // Проверяем строчные буквы
-            if (!found)
-            {
-                for (int j = 0; j < lowerAlphabet.Length; j++)
-                {
-                    if (symbol == lowerAlphabet[j])
-                    {
-                        int previousIndex = (j - 1 + lowerAlphabet.Length)
-                                            % lowerAlphabet.Length;
+    // Изменение цвета
+    public virtual void ChangeColor(string color)
+    {
+        this.color = color;
+    }
 
-                        result += lowerAlphabet[previousIndex];
-                        found = true;
-                        break;
-                    }
-                }
-            }
+    // Проверка видимости
+    public bool IsVisible()
+    {
+        return visible;
+    }
 
-            if (!found)
-            {
-                result += symbol;
-            }
-        }
+    // Абстрактный метод получения названия фигуры
+    public abstract string GetFigureType();
 
-        return result;
+    // Вывод общей информации о фигуре
+    public virtual void Print()
+    {
+        Console.WriteLine("Тип фигуры: " + GetFigureType());
+        Console.WriteLine("Цвет: " + color);
+        Console.WriteLine("Видимость: " + visible);
+        Console.WriteLine("Координата X: " + x);
+        Console.WriteLine("Координата Y: " + y);
     }
 }
 
-// Второй шифр: замена буквы на противоположную
-class BCipher : ICipher
+// Класс точки
+class Point : Figure
 {
-    private string upperAlphabet = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
-    private string lowerAlphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
-
-    // Шифрование
-    public string encode(string text)
+    public Point(string color, bool visible, int x, int y)
+        : base(color, visible, x, y)
     {
-        string result = "";
-
-        for (int i = 0; i < text.Length; i++)
-        {
-            char symbol = text[i];
-            bool found = false;
-
-            // Ищем букву в заглавном алфавите
-            for (int j = 0; j < upperAlphabet.Length; j++)
-            {
-                if (symbol == upperAlphabet[j])
-                {
-                    // Берем букву с противоположной позиции
-                    result += upperAlphabet[upperAlphabet.Length - 1 - j];
-                    found = true;
-                    break;
-                }
-            }
-
-            // Ищем букву в строчном алфавите
-            if (!found)
-            {
-                for (int j = 0; j < lowerAlphabet.Length; j++)
-                {
-                    if (symbol == lowerAlphabet[j])
-                    {
-                        result += lowerAlphabet[lowerAlphabet.Length - 1 - j];
-                        found = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!found)
-            {
-                result += symbol;
-            }
-        }
-
-        return result;
     }
 
-    // Дешифрование
-    public string decode(string text)
+    public override string GetFigureType()
     {
-        // При таком шифровании повторная замена
-        // возвращает исходный текст
-        return encode(text);
+        return "Точка";
+    }
+}
+
+// Класс окружности
+class Circle : Point
+{
+    private double radius;
+
+    public Circle(string color, bool visible, int x, int y, double radius)
+        : base(color, visible, x, y)
+    {
+        this.radius = radius;
+    }
+
+    // Вычисление площади окружности
+    public double CalculateArea()
+    {
+        return Math.PI * radius * radius;
+    }
+
+    // Переопределение вывода информации
+    public override string GetFigureType()
+    {
+        return "Окружность";
+    }
+
+    public override void Print()
+    {
+        base.Print();
+
+        Console.WriteLine("Радиус: " + radius);
+        Console.WriteLine("Площадь: " + CalculateArea());
+    }
+}
+
+// Класс прямоугольника
+class Rectangle : Point
+{
+    private double width;
+    private double height;
+
+    public Rectangle(string color, bool visible, int x, int y,
+                     double width, double height)
+        : base(color, visible, x, y)
+    {
+        this.width = width;
+        this.height = height;
+    }
+
+    // Вычисление площади прямоугольника
+    public double CalculateArea()
+    {
+        return width * height;
+    }
+
+    // Переопределение вывода информации
+    public override string GetFigureType()
+    {
+        return "Прямоугольник";
+    }
+
+    public override void Print()
+    {
+        base.Print();
+
+        Console.WriteLine("Ширина: " + width);
+        Console.WriteLine("Высота: " + height);
+        Console.WriteLine("Площадь: " + CalculateArea());
     }
 }
 
@@ -178,27 +165,38 @@ class Program
 {
     static void Main(string[] args)
     {
-        ACipher cipherA = new ACipher();
-        BCipher cipherB = new BCipher();
 
-        string text = "Привет, Мир!";
+        Point point = new Point("Красный", true, 5, 10);
 
-        Console.WriteLine("Исходный текст: " + text);
 
-        // Работа первого шифра
-        string encryptedA = cipherA.encode(text);
-        string decryptedA = cipherA.decode(encryptedA);
+        Circle circle = new Circle("Синий", true, 3, 4, 5);
 
-        Console.WriteLine("\nШифр ACipher:");
-        Console.WriteLine("Зашифрованный текст: " + encryptedA);
-        Console.WriteLine("Расшифрованный текст: " + decryptedA);
 
-        // Работа второго шифра
-        string encryptedB = cipherB.encode(text);
-        string decryptedB = cipherB.decode(encryptedB);
+        Rectangle rectangle = new Rectangle("Зеленый", false, 2, 6, 4, 8);
 
-        Console.WriteLine("\nШифр BCipher:");
-        Console.WriteLine("Зашифрованный текст: " + encryptedB);
-        Console.WriteLine("Расшифрованный текст: " + decryptedB);
+
+        Console.WriteLine("=== ТОЧКА ===");
+        point.Print();
+
+
+        Console.WriteLine("\n=== ОКРУЖНОСТЬ ===");
+        circle.Print();
+
+
+        Console.WriteLine("\n=== ПРЯМОУГОЛЬНИК ===");
+        rectangle.Print();
+
+
+        Console.WriteLine("\n=== ПЕРЕМЕЩЕНИЕ ===");
+
+        circle.MoveHorizontal(5);
+        circle.MoveVertical(3);
+        circle.ChangeColor("Желтый");
+
+        circle.Print();
+
+
+        Console.WriteLine("\nВидимость прямоугольника: "
+                          + rectangle.IsVisible());
     }
 }
