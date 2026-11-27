@@ -1,202 +1,275 @@
 ﻿
 using System;
+using System.Collections.Generic;
 
-// Интерфейс с основными операциями над фигурами
-interface IFigureOperations
+// Общий интерфейс для всех игр.
+// Любая новая игра должна реализовать эти три метода.
+interface IGame
 {
-    void MoveHorizontal(int distance);
-    void MoveVertical(int distance);
-    void ChangeColor(string color);
-    bool IsVisible();
+    string GetName();
+    string GetDescription();
+    void Play(Team team);
 }
 
-// Базовый абстрактный класс
-abstract class Figure : IFigureOperations
+// Класс команды.
+class Team
 {
-    // Общие поля для всех фигур
-    protected string color;
-    protected bool visible;
-    
-    protected int x;
-    protected int y;
+    public string Country { get; private set; }
+    public int MembersCount { get; private set; }
 
-    // Конструктор базового класса
-    public Figure(string color, bool visible, int x, int y)
+    public Team(string country, int membersCount)
     {
-        this.color = color;
-        this.visible = visible;
-        this.x = x;
-        this.y = y;
+        Country = country;
+        MembersCount = membersCount;
     }
 
-    // Перемещение по горизонтали
-    public virtual void MoveHorizontal(int distance)
+    public void ShowInfo()
     {
-        x += distance;
-    }
-
-    // Перегруженный метод: перемещение на одну единицу
-    public void MoveHorizontal()
-    {
-        MoveHorizontal(1);
-    }
-
-    // Перемещение по вертикали
-    public virtual void MoveVertical(int distance)
-    {
-        y += distance;
-    }
-
-    // Перегруженный метод: перемещение на одну единицу
-    public void MoveVertical()
-    {
-        MoveVertical(1);
-    }
-
-    // Изменение цвета
-    public virtual void ChangeColor(string color)
-    {
-        this.color = color;
-    }
-
-    // Проверка видимости
-    public bool IsVisible()
-    {
-        return visible;
-    }
-
-    // Абстрактный метод получения названия фигуры
-    public abstract string GetFigureType();
-
-    // Вывод общей информации о фигуре
-    public virtual void Print()
-    {
-        Console.WriteLine("Тип фигуры: " + GetFigureType());
-        Console.WriteLine("Цвет: " + color);
-        Console.WriteLine("Видимость: " + visible);
-        Console.WriteLine("Координата X: " + x);
-        Console.WriteLine("Координата Y: " + y);
+        Console.WriteLine(
+            "Команда: " + Country +
+            ", участников: " + MembersCount);
     }
 }
 
-// Класс точки
-class Point : Figure
+// Первая игра — Пляж.
+class BeachGame : IGame
 {
-    public Point(string color, bool visible, int x, int y)
-        : base(color, visible, x, y)
+    public string GetName()
     {
+        return "Пляж";
     }
 
-    public override string GetFigureType()
+    public string GetDescription()
     {
-        return "Точка";
+        return "Команда должна построить песчаный замок.";
+    }
+
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country +
+            ": строит самый красивый песчаный замок!");
     }
 }
 
-// Класс окружности
-class Circle : Point
+// Вторая игра — Мышеловка.
+class MousetrapGame : IGame
 {
-    private double radius;
-
-    public Circle(string color, bool visible, int x, int y, double radius)
-        : base(color, visible, x, y)
+    public string GetName()
     {
-        this.radius = radius;
+        return "Мышеловка";
     }
 
-    // Вычисление площади окружности
-    public double CalculateArea()
+    public string GetDescription()
     {
-        return Math.PI * radius * radius;
+        return "Участники должны пройти полосу препятствий.";
     }
 
-    // Переопределение вывода информации
-    public override string GetFigureType()
+    public void Play(Team team)
     {
-        return "Окружность";
-    }
-
-    public override void Print()
-    {
-        base.Print();
-
-        Console.WriteLine("Радиус: " + radius);
-        Console.WriteLine("Площадь: " + CalculateArea());
+        Console.WriteLine(team.Country +
+            ": проходит полосу препятствий, не задев ловушки!");
     }
 }
 
-// Класс прямоугольника
-class Rectangle : Point
+// Третья игра — Море.
+class SeaGame : IGame
 {
-    private double width;
-    private double height;
-
-    public Rectangle(string color, bool visible, int x, int y,
-                     double width, double height)
-        : base(color, visible, x, y)
+    public string GetName()
     {
-        this.width = width;
-        this.height = height;
+        return "Море";
     }
 
-    // Вычисление площади прямоугольника
-    public double CalculateArea()
+    public string GetDescription()
     {
-        return width * height;
+        return "Команда должна преодолеть водное испытание.";
     }
 
-    // Переопределение вывода информации
-    public override string GetFigureType()
+    public void Play(Team team)
     {
-        return "Прямоугольник";
+        Console.WriteLine(team.Country +
+            ": преодолевает водное испытание!");
+    }
+}
+
+// Четвертая игра — Рыбалка.
+class FishingGame : IGame
+{
+    public string GetName()
+    {
+        return "Рыбалка";
     }
 
-    public override void Print()
+    public string GetDescription()
     {
-        base.Print();
+        return "Участники должны поймать как можно больше рыбы.";
+    }
 
-        Console.WriteLine("Ширина: " + width);
-        Console.WriteLine("Высота: " + height);
-        Console.WriteLine("Площадь: " + CalculateArea());
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country +
+            ": отправляется на рыбалку!");
+    }
+}
+
+// Пятая игра — Почтальоны.
+class PostmenGame : IGame
+{
+    public string GetName()
+    {
+        return "Почтальоны";
+    }
+
+    public string GetDescription()
+    {
+        return "Команда должна доставить письма по адресам.";
+    }
+
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country +
+            ": доставляет письма по адресам!");
+    }
+}
+
+// Шестая игра — Горка.
+class SlideGame : IGame
+{
+    public string GetName()
+    {
+        return "Горка";
+    }
+
+    public string GetDescription()
+    {
+        return "Участники должны быстрее остальных пройти горку.";
+    }
+
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country +
+            ": проходит испытание на горке!");
+    }
+}
+
+// Наша собственная игра.
+class ObstacleCourseGame : IGame
+{
+    public string GetName()
+    {
+        return "Полоса препятствий";
+    }
+
+    public string GetDescription()
+    {
+        return "Команда должна преодолеть полосу препятствий на скорость.";
+    }
+
+    public void Play(Team team)
+    {
+        Console.WriteLine(team.Country +
+            ": преодолевает полосу препятствий на скорость!");
+    }
+}
+
+// Главный класс соревнований.
+// Он не зависит от конкретных классов игр.
+class RaceOrganizer
+{
+    private List<Team> teams;
+    private List<IGame> games;
+
+    public RaceOrganizer(List<Team> teams, List<IGame> games)
+    {
+        this.teams = teams;
+        this.games = games;
+    }
+
+    // Запуск соревнований.
+    public void StartCompetition()
+    {
+        Console.WriteLine("\n========== БОЛЬШИЕ ГОНКИ ==========\n");
+
+        Console.WriteLine("Участники соревнований:");
+
+        foreach (Team team in teams)
+        {
+            team.ShowInfo();
+        }
+
+        // Проходим по всем играм.
+        foreach (IGame game in games)
+        {
+            Console.WriteLine("\n==================================");
+            Console.WriteLine("Игра: " + game.GetName());
+            Console.WriteLine("Описание: " + game.GetDescription());
+            Console.WriteLine("==================================");
+
+            // В каждой игре участвуют все команды.
+            foreach (Team team in teams)
+            {
+                game.Play(team);
+            }
+        }
+
+        Console.WriteLine("\n========== СОРЕВНОВАНИЯ ЗАВЕРШЕНЫ ==========");
+    }
+
+    // Метод позволяет провести дополнительную игру,
+    // не изменяя основной функционал организатора.
+    public void StartExtraGame(IGame game)
+    {
+        Console.WriteLine("\n========== ДОПОЛНИТЕЛЬНАЯ ИГРА ==========");
+        Console.WriteLine("Игра: " + game.GetName());
+        Console.WriteLine("Описание: " + game.GetDescription());
+
+        foreach (Team team in teams)
+        {
+            game.Play(team);
+        }
     }
 }
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
+        Console.WriteLine("Задача: Большие гонки");
+        Console.WriteLine("Необходимо провести соревнования между 4 командами.");
+        Console.WriteLine("В каждой команде по 15 человек.");
+        Console.WriteLine("Каждая команда должна пройти 6 испытаний.\n");
 
-        Point point = new Point("Красный", true, 5, 10);
+        // Создаем четыре команды.
+        List<Team> teams = new List<Team>
+        {
+            new Team("Россия", 15),
+            new Team("Франция", 15),
+            new Team("Китай", 15),
+            new Team("Казахстан", 15)
+        };
 
+        // Создаем список из шести обязательных игр.
+        List<IGame> games = new List<IGame>
+        {
+            new BeachGame(),
+            new MousetrapGame(),
+            new SeaGame(),
+            new FishingGame(),
+            new PostmenGame(),
+            new SlideGame()
+        };
 
-        Circle circle = new Circle("Синий", true, 3, 4, 5);
+        // Создаем организатора и передаем ему команды и игры.
+        RaceOrganizer organizer = new RaceOrganizer(teams, games);
 
+        // Запускаем основные соревнования.
+        organizer.StartCompetition();
 
-        Rectangle rectangle = new Rectangle("Зеленый", false, 2, 6, 4, 8);
+        // Создаем собственную игру.
+        // Основной класс RaceOrganizer менять не пришлось.
+        IGame extraGame = new ObstacleCourseGame();
 
-
-        Console.WriteLine("=== ТОЧКА ===");
-        point.Print();
-
-
-        Console.WriteLine("\n=== ОКРУЖНОСТЬ ===");
-        circle.Print();
-
-
-        Console.WriteLine("\n=== ПРЯМОУГОЛЬНИК ===");
-        rectangle.Print();
-
-
-        Console.WriteLine("\n=== ПЕРЕМЕЩЕНИЕ ===");
-
-        circle.MoveHorizontal(5);
-        circle.MoveVertical(3);
-        circle.ChangeColor("Желтый");
-
-        circle.Print();
-
-
-        Console.WriteLine("\nВидимость прямоугольника: "
-                          + rectangle.IsVisible());
+        // Демонстрируем работу новой игры отдельно,
+        // чтобы обязательных испытаний осталось ровно шесть.
+        organizer.StartExtraGame(extraGame);
     }
 }
